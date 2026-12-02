@@ -106,15 +106,19 @@ velodruh-backend/
    ```
 
 4. **Prisma ORM Contract & Database Setup**
-   When modifying `src/prisma/contract.prisma`, regenerate the compiled contract and types:
+   When modifying `src/prisma/contract.prisma`, regenerate the compiled contract and types, then plan a migration:
    ```bash
    npm run contract:emit
+   npm run migration:plan -- --name <snake_case_change>
+   # Advance the `db` ref so the next migration chains from this one:
+   npx prisma migration ref set db <new_to_hash>
    ```
-   To initialize tables against a running PostgreSQL 15+ instance:
+   To apply pending migrations (and auto-seed the catalog if the `Bike` table is empty):
    ```bash
-   npx prisma db init
-   npx prisma migration status
+   npm run db:migrate
+   npm run migration:status
    ```
+   In production Docker / AWS ECS deployments, `node dist/prisma/migrate.js` runs automatically before `node dist/server.js` (controlled by `DB_AUTO_MIGRATE` and `DB_AUTO_SEED`, both `true` by default).
 
 ---
 

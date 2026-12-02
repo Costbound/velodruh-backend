@@ -5,3 +5,4 @@ dist
 Dockerfile
 .dockerignore
 coverage
+data/output

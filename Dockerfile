@@ -1,7 +1,7 @@
 # ==========================================
 # 1. Base Image
 # ==========================================
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 
 # ==========================================
@@ -39,8 +39,10 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-# Copy compiled output from builder
+# Copy compiled output, Prisma 8 migrations, and offline catalog snapshots for empty-DB seeding
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/migrations ./migrations
+COPY --from=builder /app/data/snapshots ./data/snapshots
 
 # Create and switch to non-root security user
 RUN addgroup --system --gid 1001 nodejs && \
@@ -48,4 +50,4 @@ RUN addgroup --system --gid 1001 nodejs && \
 USER expressjs
 
 EXPOSE 3000
-CMD ["node", "dist/index.js"]
+CMD ["sh", "-c", "node dist/prisma/migrate.js && exec node dist/server.js"]
