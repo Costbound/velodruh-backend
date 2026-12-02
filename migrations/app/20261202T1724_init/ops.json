@@ -1,0 +1,953 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Bike",
+    "label": "Create table \"Bike\"",
+    "summary": "Creates table \"Bike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Bike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Bike\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Bike\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Bike\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Bike\"",
+        "sql": "CREATE TABLE \"public\".\"Bike\" (\n  \"asphaltScore\" int4 DEFAULT 50 NOT NULL,\n  \"brakeType\" text NOT NULL,\n  \"brandId\" int4 NOT NULL,\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"drivetrain\" text NOT NULL,\n  \"frameMaterial\" text NOT NULL,\n  \"gender\" text DEFAULT 'UNISEX' NOT NULL,\n  \"gravelScore\" int4 DEFAULT 50 NOT NULL,\n  \"hasFenderMounts\" bool DEFAULT false NOT NULL,\n  \"hasRackMounts\" bool DEFAULT false NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"imageUrl\" text,\n  \"keyHighlights\" text[] NOT NULL,\n  \"modelYear\" int4 NOT NULL,\n  \"name\" text NOT NULL,\n  \"offroadScore\" int4 DEFAULT 50 NOT NULL,\n  \"ridingPosition\" text DEFAULT 'COMFORTABLE' NOT NULL,\n  \"slug\" text NOT NULL,\n  \"suspensionFork\" bool DEFAULT false NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"weightKg\" float8,\n  \"wheelSize\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Bike_brakeType_check_537ea4cc\" CHECK (\"brakeType\" IN ('HYDRAULIC_DISC', 'MECHANICAL_DISC', 'RIM')),\n  CONSTRAINT \"Bike_category_check_723d2a76\" CHECK (\"category\" IN ('GRAVEL', 'ROAD', 'MTB_HARDTAIL', 'CITY_COMMUTER', 'TOURING', 'HYBRID')),\n  CONSTRAINT \"Bike_frameMaterial_check_2e5198b1\" CHECK (\"frameMaterial\" IN ('ALUMINUM', 'CARBON', 'STEEL')),\n  CONSTRAINT \"Bike_gender_check_908ff56f\" CHECK (\"gender\" IN ('UNISEX', 'MALE', 'FEMALE')),\n  CONSTRAINT \"Bike_keyHighlights_elem_not_null_d66b71cd\" CHECK (array_position(\"keyHighlights\", NULL) IS NULL),\n  CONSTRAINT \"Bike_ridingPosition_check_5063a009\" CHECK (\"ridingPosition\" IN ('SPORT', 'COMFORTABLE', 'UPRIGHT'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Bike\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Bike\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Bike\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.BikeVariant",
+    "label": "Create table \"BikeVariant\"",
+    "summary": "Creates table \"BikeVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BikeVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BikeVariant\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BikeVariant\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BikeVariant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BikeVariant\"",
+        "sql": "CREATE TABLE \"public\".\"BikeVariant\" (\n  \"bikeId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"maxInseamCm\" int4,\n  \"maxRiderHeightCm\" int4 NOT NULL,\n  \"minInseamCm\" int4,\n  \"minRiderHeightCm\" int4 NOT NULL,\n  \"numericSizeCm\" int4,\n  \"reachMm\" int4,\n  \"sizeLabel\" text NOT NULL,\n  \"stackMm\" int4,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BikeVariant\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BikeVariant\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BikeVariant\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Brand",
+    "label": "Create table \"Brand\"",
+    "summary": "Creates table \"Brand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Brand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Brand\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Brand\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Brand\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Brand\"",
+        "sql": "CREATE TABLE \"public\".\"Brand\" (\n  \"country\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"logoUrl\" text,\n  \"name\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Brand\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Brand\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Brand\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Offer",
+    "label": "Create table \"Offer\"",
+    "summary": "Creates table \"Offer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Offer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Offer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Offer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Offer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Offer\"",
+        "sql": "CREATE TABLE \"public\".\"Offer\" (\n  \"affiliateUrl\" text NOT NULL,\n  \"bikeVariantId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"inStock\" bool DEFAULT true NOT NULL,\n  \"lastCheckedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"oldPriceUah\" int4,\n  \"priceUah\" int4 NOT NULL,\n  \"productUrl\" text NOT NULL,\n  \"shopId\" int4 NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Offer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Offer\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Offer\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.QuizSubmission",
+    "label": "Create table \"QuizSubmission\"",
+    "summary": "Creates table \"QuizSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "QuizSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"QuizSubmission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"QuizSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"QuizSubmission\"",
+        "sql": "CREATE TABLE \"public\".\"QuizSubmission\" (\n  \"asphaltPct\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"gender\" text DEFAULT 'UNISEX' NOT NULL,\n  \"gravelPct\" int4 NOT NULL,\n  \"heightCm\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"inseamCm\" int4,\n  \"maxBudgetUah\" int4 NOT NULL,\n  \"minBudgetUah\" int4 NOT NULL,\n  \"offroadPct\" int4 NOT NULL,\n  \"primaryGoal\" text NOT NULL,\n  \"recommendedCategory\" text NOT NULL,\n  \"recommendedSizeLabel\" text NOT NULL,\n  \"ridingPosition\" text NOT NULL,\n  \"topBikeSlug\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"QuizSubmission_gender_check_908ff56f\" CHECK (\"gender\" IN ('UNISEX', 'MALE', 'FEMALE')),\n  CONSTRAINT \"QuizSubmission_recommendedCategory_check_058a7286\" CHECK (\"recommendedCategory\" IN ('GRAVEL', 'ROAD', 'MTB_HARDTAIL', 'CITY_COMMUTER', 'TOURING', 'HYBRID')),\n  CONSTRAINT \"QuizSubmission_ridingPosition_check_5063a009\" CHECK (\"ridingPosition\" IN ('SPORT', 'COMFORTABLE', 'UPRIGHT'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"QuizSubmission\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"QuizSubmission\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"QuizSubmission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Shop",
+    "label": "Create table \"Shop\"",
+    "summary": "Creates table \"Shop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Shop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Shop\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shop\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Shop\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Shop\"",
+        "sql": "CREATE TABLE \"public\".\"Shop\" (\n  \"affiliateParamKey\" text,\n  \"baseUrl\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"logoUrl\" text,\n  \"name\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Shop\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Shop\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Shop\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Bike.Bike_slug_key",
+    "label": "Add unique constraint on \"Bike\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Bike_slug_key",
+        "table": "Bike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Bike_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Bike_slug_key",
+          "public",
+          "\"public\".\"Bike\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Bike_slug_key\" on \"Bike\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Bike_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Bike\" ADD CONSTRAINT \"Bike_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Bike_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Bike_slug_key",
+          "public",
+          "\"public\".\"Bike\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Brand.Brand_slug_key",
+    "label": "Add unique constraint on \"Brand\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Brand_slug_key",
+        "table": "Brand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Brand_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Brand_slug_key",
+          "public",
+          "\"public\".\"Brand\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Brand_slug_key\" on \"Brand\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Brand_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Brand\" ADD CONSTRAINT \"Brand_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Brand_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Brand_slug_key",
+          "public",
+          "\"public\".\"Brand\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Brand.Brand_name_key",
+    "label": "Add unique constraint on \"Brand\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Brand_name_key",
+        "table": "Brand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Brand_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Brand_name_key",
+          "public",
+          "\"public\".\"Brand\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Brand_name_key\" on \"Brand\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Brand_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"Brand\" ADD CONSTRAINT \"Brand_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Brand_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Brand_name_key",
+          "public",
+          "\"public\".\"Brand\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Shop.Shop_slug_key",
+    "label": "Add unique constraint on \"Shop\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Shop_slug_key",
+        "table": "Shop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Shop_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Shop_slug_key",
+          "public",
+          "\"public\".\"Shop\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Shop_slug_key\" on \"Shop\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Shop_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Shop\" ADD CONSTRAINT \"Shop_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Shop_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Shop_slug_key",
+          "public",
+          "\"public\".\"Shop\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Shop.Shop_name_key",
+    "label": "Add unique constraint on \"Shop\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Shop_name_key",
+        "table": "Shop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Shop_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Shop_name_key",
+          "public",
+          "\"public\".\"Shop\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Shop_name_key\" on \"Shop\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Shop_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"Shop\" ADD CONSTRAINT \"Shop_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Shop_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Shop_name_key",
+          "public",
+          "\"public\".\"Shop\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Bike.Bike_brandId_idx_02e95397",
+    "label": "Create index \"Bike_brandId_idx_02e95397\" on \"Bike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Bike_brandId_idx_02e95397",
+        "table": "Bike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Bike_brandId_idx_02e95397\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Bike_brandId_idx_02e95397\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Bike_brandId_idx_02e95397\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Bike_brandId_idx_02e95397\"",
+        "sql": "CREATE INDEX \"Bike_brandId_idx_02e95397\" ON \"public\".\"Bike\" (\"brandId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Bike_brandId_idx_02e95397\" exists on \"Bike\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Bike_brandId_idx_02e95397\"",
+          "i",
+          "I",
+          "\"public\".\"Bike\"",
+          "btree",
+          "[\"brandId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BikeVariant.BikeVariant_bikeId_idx_a4008bfd",
+    "label": "Create index \"BikeVariant_bikeId_idx_a4008bfd\" on \"BikeVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BikeVariant_bikeId_idx_a4008bfd",
+        "table": "BikeVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BikeVariant_bikeId_idx_a4008bfd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BikeVariant_bikeId_idx_a4008bfd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BikeVariant_bikeId_idx_a4008bfd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BikeVariant_bikeId_idx_a4008bfd\"",
+        "sql": "CREATE INDEX \"BikeVariant_bikeId_idx_a4008bfd\" ON \"public\".\"BikeVariant\" (\"bikeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BikeVariant_bikeId_idx_a4008bfd\" exists on \"BikeVariant\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BikeVariant_bikeId_idx_a4008bfd\"",
+          "i",
+          "I",
+          "\"public\".\"BikeVariant\"",
+          "btree",
+          "[\"bikeId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Offer.Offer_bikeVariantId_idx_6dc8a3ca",
+    "label": "Create index \"Offer_bikeVariantId_idx_6dc8a3ca\" on \"Offer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Offer_bikeVariantId_idx_6dc8a3ca",
+        "table": "Offer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Offer_bikeVariantId_idx_6dc8a3ca\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Offer_bikeVariantId_idx_6dc8a3ca\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Offer_bikeVariantId_idx_6dc8a3ca\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Offer_bikeVariantId_idx_6dc8a3ca\"",
+        "sql": "CREATE INDEX \"Offer_bikeVariantId_idx_6dc8a3ca\" ON \"public\".\"Offer\" (\"bikeVariantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Offer_bikeVariantId_idx_6dc8a3ca\" exists on \"Offer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Offer_bikeVariantId_idx_6dc8a3ca\"",
+          "i",
+          "I",
+          "\"public\".\"Offer\"",
+          "btree",
+          "[\"bikeVariantId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Offer.Offer_shopId_idx_e9207c6b",
+    "label": "Create index \"Offer_shopId_idx_e9207c6b\" on \"Offer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Offer_shopId_idx_e9207c6b",
+        "table": "Offer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Offer_shopId_idx_e9207c6b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Offer_shopId_idx_e9207c6b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Offer_shopId_idx_e9207c6b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Offer_shopId_idx_e9207c6b\"",
+        "sql": "CREATE INDEX \"Offer_shopId_idx_e9207c6b\" ON \"public\".\"Offer\" (\"shopId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Offer_shopId_idx_e9207c6b\" exists on \"Offer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Offer_shopId_idx_e9207c6b\"",
+          "i",
+          "I",
+          "\"public\".\"Offer\"",
+          "btree",
+          "[\"shopId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Bike.Bike_brandId_fkey",
+    "label": "Add foreign key \"Bike_brandId_fkey\" on \"Bike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Bike_brandId_fkey",
+        "table": "Bike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Bike_brandId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Bike_brandId_fkey",
+          "public",
+          "\"public\".\"Bike\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Bike_brandId_fkey\" on \"Bike\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Bike_brandId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Bike\"\nADD CONSTRAINT \"Bike_brandId_fkey\"\nFOREIGN KEY (\"brandId\")\nREFERENCES \"public\".\"Brand\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Bike_brandId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Bike_brandId_fkey",
+          "public",
+          "\"public\".\"Bike\"",
+          "f",
+          "[\"brandId\"]",
+          "\"public\".\"Brand\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BikeVariant.BikeVariant_bikeId_fkey",
+    "label": "Add foreign key \"BikeVariant_bikeId_fkey\" on \"BikeVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BikeVariant_bikeId_fkey",
+        "table": "BikeVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BikeVariant_bikeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BikeVariant_bikeId_fkey",
+          "public",
+          "\"public\".\"BikeVariant\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BikeVariant_bikeId_fkey\" on \"BikeVariant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BikeVariant_bikeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BikeVariant\"\nADD CONSTRAINT \"BikeVariant_bikeId_fkey\"\nFOREIGN KEY (\"bikeId\")\nREFERENCES \"public\".\"Bike\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BikeVariant_bikeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BikeVariant_bikeId_fkey",
+          "public",
+          "\"public\".\"BikeVariant\"",
+          "f",
+          "[\"bikeId\"]",
+          "\"public\".\"Bike\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Offer.Offer_bikeVariantId_fkey",
+    "label": "Add foreign key \"Offer_bikeVariantId_fkey\" on \"Offer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Offer_bikeVariantId_fkey",
+        "table": "Offer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Offer_bikeVariantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Offer_bikeVariantId_fkey",
+          "public",
+          "\"public\".\"Offer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Offer_bikeVariantId_fkey\" on \"Offer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Offer_bikeVariantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Offer\"\nADD CONSTRAINT \"Offer_bikeVariantId_fkey\"\nFOREIGN KEY (\"bikeVariantId\")\nREFERENCES \"public\".\"BikeVariant\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Offer_bikeVariantId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Offer_bikeVariantId_fkey",
+          "public",
+          "\"public\".\"Offer\"",
+          "f",
+          "[\"bikeVariantId\"]",
+          "\"public\".\"BikeVariant\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Offer.Offer_shopId_fkey",
+    "label": "Add foreign key \"Offer_shopId_fkey\" on \"Offer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Offer_shopId_fkey",
+        "table": "Offer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Offer_shopId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Offer_shopId_fkey",
+          "public",
+          "\"public\".\"Offer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Offer_shopId_fkey\" on \"Offer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Offer_shopId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Offer\"\nADD CONSTRAINT \"Offer_shopId_fkey\"\nFOREIGN KEY (\"shopId\")\nREFERENCES \"public\".\"Shop\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Offer_shopId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Offer_shopId_fkey",
+          "public",
+          "\"public\".\"Offer\"",
+          "f",
+          "[\"shopId\"]",
+          "\"public\".\"Shop\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
