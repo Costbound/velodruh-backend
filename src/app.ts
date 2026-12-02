@@ -14,14 +14,25 @@ import healthRouter from './routes/health.route.js';
 export function createApp(): Express {
   const app = express();
 
+  // Case-insensitive: browsers always lowercase the Origin header's
+  // hostname (hostnames are case-insensitive per RFC 3986), but e.g. an
+  // ALB's auto-generated DNS name can come back with mixed case from its
+  // CloudFormation attribute. A strict-equality array match (as the `cors`
+  // package does by default) would then never match a real browser
+  // request, so origins are compared via a lowercase function instead.
   const allowedOrigins = env.CORS_ORIGINS.split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().toLowerCase())
     .filter(Boolean);
 
   app.use(helmet());
   app.use(
     cors({
-      origin: allowedOrigins.length > 0 ? allowedOrigins : true,
+      origin:
+        allowedOrigins.length > 0
+          ? (origin, callback) => {
+              callback(null, !origin || allowedOrigins.includes(origin.toLowerCase()));
+            }
+          : true,
       credentials: true,
     }),
   );

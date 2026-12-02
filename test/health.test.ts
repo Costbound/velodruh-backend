@@ -1,3 +1,4 @@
+import { env } from '../src/config/env.js';
 import { createApp } from '../src/app.js';
 import { invokeApp } from './helpers/test-client.js';
 
@@ -53,5 +54,35 @@ describe('Health, Docs & Core Middleware', () => {
 
     expect(response.status).toBe(404);
     expect(response.body.code).toBe('NOT_FOUND');
+  });
+
+  it('allows a configured CORS origin even when the request sends a different letter case', async () => {
+    // Real browsers always lowercase the Origin header's hostname, but
+    // infra values such as an ALB's auto-generated DNS name can come back
+    // with mixed case -- so the match must be case-insensitive either way.
+    // Derived from the actual configured origin (rather than a hardcoded
+    // value) so this doesn't depend on which CORS_ORIGINS happens to be
+    // active when the test runs.
+    const configuredOrigin = env.CORS_ORIGINS.split(',')[0]!.trim();
+    const differentCaseOrigin = configuredOrigin.toUpperCase();
+
+    const response = await invokeApp(app, {
+      method: 'GET',
+      path: '/health',
+      headers: { origin: differentCaseOrigin },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers['access-control-allow-origin']).toBe(differentCaseOrigin);
+  });
+
+  it('rejects an Origin that is not in the configured allow-list', async () => {
+    const response = await invokeApp(app, {
+      method: 'GET',
+      path: '/health',
+      headers: { origin: 'https://not-allowed.example.com' },
+    });
+
+    expect(response.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
